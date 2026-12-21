@@ -140,6 +140,26 @@ button.tag:hover{background:var(--green);color:var(--navy)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .flash{animation:fl 1.6s ease}
 @keyframes fl{0%,40%{background:rgba(131,212,41,.18);box-shadow:0 0 0 2px var(--green)}100%{background:var(--bg2);box-shadow:none}}
+.star{border:0;background:none;width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;color:var(--faint);flex:none;transition:transform 120ms ease-out,background-color .15s,color .15s}
+.star svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8}
+.star:hover{background:var(--bg2);color:var(--mut)}
+.star:active{transform:scale(.88)}
+.star[aria-pressed=true]{color:#6DB81F}
+.star[aria-pressed=true] svg{fill:var(--green)}
+.star.big{width:38px;height:38px;background:var(--bg2)}
+.star.pop svg{animation:pop .4s var(--ease)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.cact{margin-inline-start:auto;display:flex;align-items:center;gap:2px;align-self:flex-start}
+.cact .edit{margin:0}
+.av.studio{border-radius:12px;background:var(--violet);color:#fff}
+.fchip{gap:6px;padding:0 14px}
+.fchip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.fchip[aria-pressed=true]{background:var(--navy);color:#fff}
+.fchip[aria-pressed=true] svg{fill:var(--green);stroke:var(--green)}
+.sst{display:inline-grid}.sst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.nav button[data-favf][aria-pressed=true] .sst svg{fill:var(--green);stroke:var(--green)}
+.kseg{align-self:flex-start}.kseg button{min-height:34px;padding:0 16px;font-size:14px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .row2{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px 20px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 -1px 0 var(--line)}
 .stamp{font-size:12px;color:var(--faint);margin:14px 0 0}
@@ -178,6 +198,7 @@ button.tag:hover{background:var(--green);color:var(--navy)}
 <div class="app">
 <aside class="side" id="side">
   <div class="logo"><svg role="img" aria-label="OZ Global B2B" xmlns="http://www.w3.org/2000/svg" viewBox="18.68 18.75 139.35 107.8"><g fill="#83D429"><path d="M47.61,34.11L47.61,22.75L22.68,22.75L22.68,98.51L47.61,98.51L47.61,87.15L37.31,87.15L37.31,34.11L47.61,34.11Z"/><path d="M58.98,22.75L58.98,34.11L69.27,34.11L69.27,87.15L58.98,87.15L58.98,98.51L83.91,98.51L83.91,22.75L58.98,22.75Z"/><path d="M154.03,22.75L95.28,22.75L95.28,44.3L105.56,44.3L107.51,34.11L136.17,34.11L95.28,88.23L95.28,98.51L154.03,98.51L154.03,76.96L143.75,76.96L141.8,87.15L113.14,87.15L154.03,33.03L154.03,22.75Z"/></g><g fill="#FFFFFF"><path d="M37.66,114.14c.48,4.95-2.38,8.39-7.06,8.39-4.43,0-7.52-3.18-7.52-7.59s3.1-7.59,7.52-7.59c2.49,0,4.61,1.12,5.77,2.68l-.86.74c-1.05-1.31-2.82-2.23-4.89-2.23-3.67,0-6.22,2.63-6.22,6.41s2.55,6.38,6.22,6.38,6.01-2.49,5.86-6.15h-5.44v-1.03h6.62Z"/><path d="M41.99,121.2h8.07v1.12h-9.38v-14.75h1.31v13.63Z"/><path d="M50.74,114.94c0-4.38,3.18-7.61,7.5-7.61s7.48,3.22,7.48,7.61-3.16,7.61-7.48,7.61-7.5-3.22-7.5-7.61ZM64.42,114.94c0-3.69-2.61-6.39-6.17-6.39s-6.2,2.7-6.2,6.39,2.61,6.38,6.2,6.38,6.17-2.7,6.17-6.38Z"/><path d="M79.83,118.19c0,2.53-1.79,4.13-4.53,4.13h-6.62v-14.75h6.51c2.42,0,3.98,1.45,3.98,3.67,0,1.67-.84,2.74-2.06,3.16,1.62.46,2.72,1.83,2.72,3.79ZM69.95,108.62v5.33h5.1c1.83,0,2.91-1.05,2.91-2.65s-1.14-2.68-2.91-2.68h-5.1ZM75.15,121.26c2.09,0,3.44-1.29,3.44-3.18s-1.26-3.14-3.44-3.14h-5.2v6.32h5.2Z"/><path d="M88.42,107.56l6.43,14.65v.11h-1.33l-1.64-3.81h-7.9l-1.64,3.81h-1.33v-.11l6.45-14.65h.97ZM84.44,117.45h7l-3.5-8.11-3.5,8.11Z"/><path d="M98.51,121.2h8.07v1.12h-9.38v-14.75h1.31v13.63Z"/><path d="M126.88,118.19c0,2.53-1.79,4.13-4.53,4.13h-6.62v-14.75h6.51c2.42,0,3.98,1.45,3.98,3.67,0,1.67-.84,2.74-2.07,3.16,1.62.46,2.72,1.83,2.72,3.79ZM116.99,108.62v5.33h5.1c1.83,0,2.91-1.05,2.91-2.65s-1.14-2.68-2.91-2.68h-5.1ZM122.2,121.26c2.09,0,3.43-1.29,3.43-3.18s-1.26-3.14-3.43-3.14h-5.21v6.32h5.21Z"/><path d="M128.93,112.2c.44-3.54,2.68-4.83,5.25-4.83,2.97,0,4.78,1.67,4.78,4.21,0,2.09-1.33,3.67-4.36,6.62l-3.22,2.99h7.75v1.12h-10.16v-.25l4.24-4.21c3.25-3.14,4.43-4.38,4.43-6.28,0-1.79-1.26-3.06-3.48-3.06-1.94,0-3.62,1.05-3.98,3.88l-1.24-.19Z"/><path d="M153.71,118.19c0,2.53-1.79,4.13-4.53,4.13h-6.62v-14.75h6.51c2.42,0,3.98,1.45,3.98,3.67,0,1.67-.84,2.74-2.07,3.16,1.62.46,2.72,1.83,2.72,3.79ZM143.83,108.62v5.33h5.1c1.83,0,2.91-1.05,2.91-2.65s-1.14-2.68-2.91-2.68h-5.1ZM149.03,121.26c2.09,0,3.43-1.29,3.43-3.18s-1.26-3.14-3.43-3.14h-5.21v6.32h5.21Z"/></g></svg></div>
+  <div><div class="sh">הצגה</div><nav class="nav" id="kindNav" aria-label="סינון לפי סוג ומועדפים"></nav></div>
   <div><div class="sh">תחומי התמחות</div><nav class="nav" id="nav" aria-label="סינון לפי תחום"></nav></div>
   <div class="foot" id="foot"></div>
 </aside>
@@ -191,7 +212,8 @@ button.tag:hover{background:var(--green);color:var(--navy)}
   <div class="bar">
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" id="q" placeholder="חיפוש לפי שם, תחום, עיר או הערה" aria-label="חיפוש"></label>
-    <select id="sort" aria-label="מיון"><option value="name">מיון: שם</option><option value="recent">מיון: נוספו לאחרונה</option><option value="updated">מיון: עודכנו לאחרונה</option></select>
+    <button class="btn fchip" id="favF" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" stroke-linejoin="round"/></svg>מועדפים</button>
+    <select id="sort" aria-label="מיון"><option value="name">מיון: שם</option><option value="recent">מיון: נוספו לאחרונה</option><option value="updated">מיון: עודכנו לאחרונה</option><option value="fav">מיון: מועדפים קודם</option></select>
     <div class="seg" id="viewSeg" role="group" aria-label="תצוגה"><button data-v="cards" aria-pressed="true">כרטיסים</button><button data-v="table" aria-pressed="false">טבלה</button></div>
   </div>
   <div class="active" id="active"></div>
@@ -207,7 +229,10 @@ button.tag:hover{background:var(--green);color:var(--navy)}
 const PRESET=['מיתוג','UI/UX','איור','מושן ואנימציה','3D','וידאו ועריכה','AI Production','צילום','קופירייטינג','פיתוח Web','WordPress','עיצוב דפוס','סושיאל','מצגות'];
 let ldt;{const words=['מיתוג','UI/UX','מושן','איור','AI Production','3D','וידאו','צילום','קופי','Web'];let i=0;
   ldt=setInterval(()=>{const ld=$('#ld');if(!ld)return;ld.classList.remove('go');void ld.offsetWidth;i=(i+1)%words.length;$('#ldw').textContent=words[i];ld.classList.add('go')},1500)}
-const S={db:null,canWrite:true,list:[],q:'',spec:'',sort:'name',view:'cards',open:null,draftSpecs:[]};
+const S={db:null,canWrite:true,list:[],q:'',spec:'',sort:'name',view:'cards',open:null,draftSpecs:[],kind:'',favOnly:false,draftType:'solo',draftFav:false};
+const KIND={solo:'עצמאי/ת',studio:'משרד'},KINDS={solo:'עצמאים',studio:'משרדים'};
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" stroke-linejoin="round"/></svg>';
+const kindOf=f=>f.type==='studio'?'studio':'solo';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fixUrl=u=>{u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/^http:\/\//i,'https://')};
@@ -236,12 +261,16 @@ const ICON={
 function allSpecs(){const m=new Map();PRESET.forEach(p=>m.set(p,0));S.list.forEach(f=>(f.specs||[]).forEach(s=>m.set(s,(m.get(s)||0)+1)));return m}
 function filtered(){const q=S.q.toLowerCase();let a=S.list;
   if(S.spec)a=a.filter(f=>(f.specs||[]).includes(S.spec));
-  if(q)a=a.filter(f=>[f.name,f.city,f.notes,f.email,f.site,f.linkedin,...(f.specs||[])].join(' ').toLowerCase().includes(q));
-  const by={name:(x,y)=>(x.name||'').localeCompare(y.name||'','he'),recent:(x,y)=>(y.created||0)-(x.created||0),updated:(x,y)=>(y.updated||0)-(x.updated||0)}[S.sort];
+  if(S.kind)a=a.filter(f=>kindOf(f)===S.kind);
+  if(S.favOnly)a=a.filter(f=>f.fav);
+  if(q)a=a.filter(f=>[f.name,f.city,f.notes,f.email,f.site,f.linkedin,KIND[kindOf(f)],...(f.specs||[])].join(' ').toLowerCase().includes(q));
+  const by={name:(x,y)=>(x.name||'').localeCompare(y.name||'','he'),recent:(x,y)=>(y.created||0)-(x.created||0),updated:(x,y)=>(y.updated||0)-(x.updated||0),fav:(x,y)=>(!!y.fav-!!x.fav)||(x.name||'').localeCompare(y.name||'','he')}[S.sort]||((x,y)=>(x.name||'').localeCompare(y.name||'','he'));
   return [...a].sort(by)}
 
-function renderSide(){const m=allSpecs();const used=[...m].filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]);
-  $('#nav').innerHTML=`<button data-spec="" aria-pressed="${!S.spec}">כל הפרילנסרים<span class="n">${S.list.length}</span></button>`+
+function renderSide(){const m=allSpecs();const L=S.list,cnt=k=>L.filter(f=>kindOf(f)===k).length;
+  $('#kindNav').innerHTML=[['','הכול',L.length],['solo',KINDS.solo,cnt('solo')],['studio',KINDS.studio,cnt('studio')]].map(([k,l,c])=>`<button data-kind="${k}" aria-pressed="${S.kind===k}">${l}<span class="n">${c}</span></button>`).join('')+
+   `<button data-favf aria-pressed="${S.favOnly}"><span class="sst">${STAR}</span>מועדפים<span class="n">${L.filter(f=>f.fav).length}</span></button>`;const used=[...m].filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]);
+  $('#nav').innerHTML=`<button data-spec="" aria-pressed="${!S.spec}">כל התחומים<span class="n">${S.list.length}</span></button>`+
    used.map(([s,c])=>`<button data-spec="${esc(s)}" aria-pressed="${S.spec===s}">${esc(s)}<span class="n">${c}</span></button>`).join('')+
    (used.length?'':'<div style="font-size:12px;color:rgba(255,255,255,.55);padding:6px 8px">התחומים יופיעו כאן כשיתווספו פרילנסרים.</div>');
   $('#foot').textContent=S.canWrite?'':'צפייה בלבד'}
@@ -253,14 +282,15 @@ function links(f){const s=safe(f.site),l=safe(f.linkedin);
   ${f.phone?`<a class="lk" href="tel:${esc(f.phone.replace(/[^\d+]/g,''))}" aria-label="טלפון ${esc(f.phone)}">${ICON.tel}</a>`:''}`}
 const specTags=f=>`<div class="tags">${(f.specs||[]).map(s=>`<button class="tag" data-spec="${esc(s)}" title="סינון לפי ${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
 
-function vCards(a){return `<div class="grid">${a.map(f=>`<article class="card"><div class="top"><div class="av" aria-hidden="true">${esc(initials(f.name))}</div><div><button class="nm" data-open="${esc(f.id)}">${esc(f.name)}</button>${f.city?`<div class="city">${esc(f.city)}</div>`:''}</div><button class="edit w" data-open="${esc(f.id)}">עריכה</button></div>
+function vCards(a){return `<div class="grid">${a.map(f=>`<article class="card"><div class="top"><div class="av${kindOf(f)==='studio'?' studio':''}" aria-hidden="true">${esc(initials(f.name))}</div><div><button class="nm" data-open="${esc(f.id)}">${esc(f.name)}</button><div class="city">${KIND[kindOf(f)]}${f.city?` · ${esc(f.city)}`:''}</div></div><div class="cact"><button class="star w" data-star="${esc(f.id)}" aria-pressed="${!!f.fav}" aria-label="${f.fav?'הסרה מהמועדפים':'סימון כמועדף'}" title="מועדף">${STAR}</button><button class="edit w" data-open="${esc(f.id)}">עריכה</button></div></div>
   ${specTags(f)}${f.notes?`<p class="note">${esc(f.notes)}</p>`:''}<div class="links">${links(f)}</div></article>`).join('')}</div>`}
 function vTable(a){const th=(k,l)=>`<th><button data-sort="${k}"${S.sort===k?' aria-sort="ascending"':''}>${l}</button></th>`;
-  return `<div class="tw"><table class="tbl"><thead><tr>${th('name','שם')}<th>תחומי התמחות</th><th>קישורים</th><th class="hm">עיר</th>${th('updated','עודכן').replace('<th>','<th class="hm">')}</tr></thead><tbody>${a.map(f=>`<tr><td><button class="nm" data-open="${esc(f.id)}">${esc(f.name)}</button></td><td>${specTags(f)}</td><td><div class="links" style="flex-wrap:nowrap">${links(f)}</div></td><td class="hm">${esc(f.city||'')}</td><td class="hm" style="color:var(--mut);white-space:nowrap">${dt(f.updated)}</td></tr>`).join('')}</tbody></table></div>`}
+  return `<div class="tw"><table class="tbl"><thead><tr><th class="w" style="width:44px"><span class="vh">מועדף</span></th>${th('name','שם')}<th class="hm">סוג</th><th>תחומי התמחות</th><th>קישורים</th><th class="hm">עיר</th>${th('updated','עודכן').replace('<th>','<th class="hm">')}</tr></thead><tbody>${a.map(f=>`<tr><td class="w" style="padding-inline-end:0"><button class="star w" data-star="${esc(f.id)}" aria-pressed="${!!f.fav}" aria-label="${f.fav?'הסרה מהמועדפים':'סימון כמועדף'}" title="מועדף">${STAR}</button></td><td><button class="nm" data-open="${esc(f.id)}">${esc(f.name)}</button></td><td class="hm" style="color:var(--mut);white-space:nowrap">${KIND[kindOf(f)]}</td><td>${specTags(f)}</td><td><div class="links" style="flex-wrap:nowrap">${links(f)}</div></td><td class="hm">${esc(f.city||'')}</td><td class="hm" style="color:var(--mut);white-space:nowrap">${dt(f.updated)}</td></tr>`).join('')}</tbody></table></div>`}
 
 function render(){renderSide();const a=filtered();
   $('#sub').textContent=S.list.length?`${S.list.length} פרילנסרים במאגר`:'';
-  $('#active').innerHTML=(S.spec?`<span>תחום:</span><button class="x" data-spec="">${esc(S.spec)} ×</button>`:'')+(S.q||S.spec?`<span>${a.length} תוצאות</span>`:'');
+  $('#active').innerHTML=(S.kind?`<button class="x" data-kind="">${KINDS[S.kind]} ×</button>`:'')+(S.favOnly?`<button class="x" data-favf>מועדפים ×</button>`:'')+(S.spec?`<button class="x" data-spec="">${esc(S.spec)} ×</button>`:'')+(S.q||S.spec||S.kind||S.favOnly?`<span>${a.length} תוצאות</span>`:'');
+  $('#favF').setAttribute('aria-pressed',S.favOnly);
   document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
   $('#sort').value=S.sort;
   if(!S.list.length){$('#view').innerHTML=S.loaded?`<div class="empty"><b>המאגר ריק</b>הוסיפו את הפרילנסר הראשון: שם, תחום, אתר ולינקדאין.<div style="margin-top:14px"><button class="btn pri w" data-new>+ פרילנסר חדש</button></div></div>`:'';return}
@@ -269,14 +299,15 @@ function render(){renderSide();const a=filtered();
 /* ---------- drawer ---------- */
 function pickHtml(){const opts=[...new Set([...PRESET,...allSpecs().keys(),...S.draftSpecs])];
   return opts.map(s=>`<button type="button" data-pick="${esc(s)}" aria-pressed="${S.draftSpecs.includes(s)}">${esc(s)}</button>`).join('')}
-function openForm(id){const f=id?S.list.find(x=>x.id===id):{};if(id&&!f)return;clearTimeout(ct);$('#layer').classList.remove('on');S.open=id||'new';S.draftSpecs=[...(f.specs||[])];$('#side').classList.remove('open');
+function openForm(id){const f=id?S.list.find(x=>x.id===id):{};if(id&&!f)return;clearTimeout(ct);$('#layer').classList.remove('on');S.open=id||'new';S.draftSpecs=[...(f.specs||[])];S.draftType=kindOf(f);S.draftFav=!!f.fav;$('#side').classList.remove('open');
   const ro=!S.canWrite;
   $('#layer').innerHTML=`<div class="shade" data-close></div><form class="drawer" id="ff" role="dialog" aria-label="${id?'פרטי פרילנסר':'פרילנסר חדש'}">
-  <div class="dh"><h2>${id?esc(f.name):'פרילנסר חדש'}</h2><button type="button" class="ib" data-close aria-label="סגירה">×</button></div>
+  <div class="dh"><h2>${id?esc(f.name):'פרילנסר חדש'}</h2><div style="display:flex;gap:6px;align-items:center"><button type="button" class="star big" id="dstar" aria-pressed="${S.draftFav}" aria-label="מועדף" title="מועדף">${STAR}</button><button type="button" class="ib" data-close aria-label="סגירה">×</button></div></div>
   <div class="dbody"><fieldset style="border:0;padding:0;margin:0"${ro?' disabled':''}>
   <div class="f"><label for="fsite">אתר / תיק עבודות</label><div class="imp"><input id="fsite" name="site" dir="ltr" value="${esc(f.site||'')}" placeholder="behance.net/... או כתובת האתר" autocomplete="off"><button type="button" class="btn" id="impBtn">ייבוא מהאתר</button></div>
     <span class="hint">מדביקים כתובת, ואנחנו ממלאים שם, מייל, טלפון ולינקדאין מהאתר. שדות שכבר מלאים לא ישתנו.</span></div>
-  <label class="f">שם המעצב/ת *<input name="name" required value="${esc(f.name||'')}" autocomplete="off"></label>
+  <div class="f"><span>סוג</span><div class="seg kseg" role="group" aria-label="סוג">${['solo','studio'].map(k=>`<button type="button" data-ktype="${k}" aria-pressed="${S.draftType===k}">${k==='solo'?'פרילנסר/ית עצמאי/ת':'משרד / סטודיו'}</button>`).join('')}</div></div>
+  <label class="f">שם *<input name="name" required value="${esc(f.name||'')}" autocomplete="off"></label>
   <div class="f"><span>תחומי התמחות</span><div class="pick" id="pick">${pickHtml()}</div>
     <div class="addsp"><input id="newSpec" placeholder="תחום אחר" aria-label="הוספת תחום אחר"><button type="button" class="btn" id="addSpec" style="min-height:32px">הוספה</button></div></div>
   <label class="f">LinkedIn<input name="linkedin" dir="ltr" value="${esc(f.linkedin||'')}" placeholder="linkedin.com/in/..."></label>
@@ -292,6 +323,12 @@ function openForm(id){const f=id?S.list.find(x=>x.id===id):{};if(id&&!f)return;c
 let ct;function closeLayer(){S.open=null;const L=$('#layer');if(!L.firstChild)return;L.classList.remove('on');clearTimeout(ct);
   ct=setTimeout(()=>{if(!L.classList.contains('on'))L.innerHTML=''},460)}
 
+function pop(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+async function toggleFav(id){const f=S.list.find(x=>x.id===id);if(!f)return;const was=!!f.fav;f.fav=!was;render();
+  const b=document.querySelector(`[data-star="${CSS.escape(id)}"]`);b&&pop(b);
+  let res;const ok=await w(async()=>{res=await api('update',{id,item:{fav:!was}})});
+  if(!ok){f.fav=was;render()}else if(res&&res.item){Object.assign(f,res.item);render()}
+  if(ok)toast(was?'הוסר מהמועדפים':'נוסף למועדפים')}
 async function importSite(){const form=$('#ff');if(!form)return;const i=form.querySelector('[name=site]'),btn=$('#impBtn');
   const url=fixUrl(i.value);if(!url){toast('הדביקו קודם כתובת אתר');i.focus();return}
   if(!API_URL){toast('הכלי עדיין לא מחובר לגיליון');return}
@@ -311,6 +348,11 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#addBtn')||t.closest('[data-new]')){openForm(null);return}
   const op=t.closest('[data-open]');if(op){openForm(op.dataset.open);return}
   const pk=t.closest('[data-pick]');if(pk){const s=pk.dataset.pick;S.draftSpecs=S.draftSpecs.includes(s)?S.draftSpecs.filter(x=>x!==s):[...S.draftSpecs,s];pk.setAttribute('aria-pressed',S.draftSpecs.includes(s));return}
+  const st=t.closest('[data-star]');if(st){toggleFav(st.dataset.star);return}
+  const kd=t.closest('[data-kind]');if(kd){S.kind=kd.dataset.kind;$('#side').classList.remove('open');render();return}
+  if(t.closest('[data-favf]')||t.closest('#favF')){S.favOnly=!S.favOnly;$('#side').classList.remove('open');render();return}
+  const kt=t.closest('[data-ktype]');if(kt){S.draftType=kt.dataset.ktype;document.querySelectorAll('[data-ktype]').forEach(b=>b.setAttribute('aria-pressed',b===kt));return}
+  if(t.closest('#dstar')){S.draftFav=!S.draftFav;const b=$('#dstar');b.setAttribute('aria-pressed',S.draftFav);pop(b);return}
   if(t.closest('#impBtn')){importSite();return}
   if(t.closest('#addSpec')){const i=$('#newSpec'),v=i.value.trim();if(!v)return;if(!S.draftSpecs.includes(v))S.draftSpecs.push(v);i.value='';$('#pick').innerHTML=pickHtml();i.focus();return}
   const sp=t.closest('[data-spec]');if(sp){S.spec=S.spec===sp.dataset.spec?'':sp.dataset.spec;$('#side').classList.remove('open');render();return}
@@ -328,7 +370,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=
   const d=Object.fromEntries(new FormData(e.target));d.name=(d.name||'').trim();if(!d.name)return;
   for(const k of['site','linkedin']){d[k]=fixUrl(d[k]);if(d[k]&&!safe(d[k])){toast('הקישור לא תקין');return}}
   for(const k of['email','phone','city','notes'])d[k]=(d[k]||'').trim();
-  d.specs=[...S.draftSpecs];d.updated=Date.now();
+  d.specs=[...S.draftSpecs];d.type=S.draftType;d.fav=S.draftFav;d.updated=Date.now();
   const id=S.open;closeLayer();
   let res;const ok=await w(async()=>{res=await api(id==='new'?'add':'update',{id,item:d})});
   if(ok&&res.item){const i=S.list.findIndex(x=>x.id===res.item.id);if(i<0)S.list.push(res.item);else S.list[i]=res.item;render();toast(id==='new'?'נוסף למאגר':'נשמר')}});

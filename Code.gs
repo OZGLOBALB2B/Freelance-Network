@@ -4,7 +4,7 @@
  * (Execute as: Me, Who has access: Anyone). Copy the Web app URL into API_URL in index.html.
  */
 const SHEET = 'Freelancers';
-const COLS = ['id', 'name', 'specs', 'site', 'linkedin', 'email', 'phone', 'city', 'notes', 'created', 'updated'];
+const COLS = ['id', 'name', 'type', 'fav', 'specs', 'site', 'linkedin', 'email', 'phone', 'city', 'notes', 'created', 'updated'];
 
 function sheet_() {
   const ss = SpreadsheetApp.getActive();
@@ -22,8 +22,15 @@ function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// Returns the header row, adding any column the site needs that the sheet is missing (e.g. after an update).
 function header_(sh) {
-  return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  let h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  const missing = COLS.filter(c => h.indexOf(c) < 0);
+  if (missing.length) {
+    sh.getRange(1, h.length + 1, 1, missing.length).setValues([missing]);
+    h = h.concat(missing);
+  }
+  return h;
 }
 
 function rows_(sh) {
@@ -40,6 +47,8 @@ function toItem_(o) {
   const s = k => (o[k] == null ? '' : String(o[k]));
   return {
     id: s('id'), name: s('name'),
+    type: /משרד|סטודיו|studio/i.test(s('type')) ? 'studio' : 'solo',
+    fav: o.fav === true || /^(★|true|1|כן|yes|v|x)$/i.test(s('fav').trim()),
     specs: s('specs').split(',').map(x => x.trim()).filter(Boolean),
     site: s('site'), linkedin: s('linkedin'), email: s('email'), phone: s('phone'),
     city: s('city'), notes: s('notes'),
@@ -56,6 +65,8 @@ function clean_(v) {
 function toRow_(it, h) {
   return h.map(k => {
     if (k === 'specs') return clean_((it.specs || []).join(', '));
+    if (k === 'type') return it.type === 'studio' ? 'משרד' : 'עצמאי';
+    if (k === 'fav') return it.fav ? '★' : '';
     if (k === 'created' || k === 'updated') return Number(it[k]) || Date.now();
     return COLS.indexOf(k) >= 0 ? clean_(it[k]) : '';
   });
