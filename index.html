@@ -160,6 +160,8 @@ button.tag:hover{background:var(--green);color:var(--navy)}
 .nav button[data-favf][aria-pressed=true] .sst svg{fill:var(--green);stroke:var(--green)}
 .kseg{align-self:flex-start}.kseg button{min-height:34px;padding:0 16px;font-size:14px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.f .hint{font-size:12px;color:var(--faint);font-weight:400;line-height:1.45}
+.f .hint.bad{color:var(--danger)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .row2{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px 20px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 -1px 0 var(--line)}
 .stamp{font-size:12px;color:var(--faint);margin:14px 0 0}
@@ -305,7 +307,7 @@ function openForm(id){const f=id?S.list.find(x=>x.id===id):{};if(id&&!f)return;c
   <div class="dh"><h2>${id?esc(f.name):'פרילנסר חדש'}</h2><div style="display:flex;gap:6px;align-items:center"><button type="button" class="star big" id="dstar" aria-pressed="${S.draftFav}" aria-label="מועדף" title="מועדף">${STAR}</button><button type="button" class="ib" data-close aria-label="סגירה">×</button></div></div>
   <div class="dbody"><fieldset style="border:0;padding:0;margin:0"${ro?' disabled':''}>
   <div class="f"><label for="fsite">אתר / תיק עבודות</label><div class="imp"><input id="fsite" name="site" dir="ltr" value="${esc(f.site||'')}" placeholder="behance.net/... או כתובת האתר" autocomplete="off"><button type="button" class="btn" id="impBtn">ייבוא מהאתר</button></div>
-    <span class="hint">מדביקים כתובת, ואנחנו ממלאים שם, מייל, טלפון ולינקדאין מהאתר. שדות שכבר מלאים לא ישתנו.</span></div>
+    <span class="hint" id="impMsg">מדביקים כתובת, ואנחנו ממלאים שם, מייל, טלפון ולינקדאין מהאתר. שדות שכבר מלאים לא ישתנו.</span></div>
   <div class="f"><span>סוג</span><div class="seg kseg" role="group" aria-label="סוג">${['solo','studio'].map(k=>`<button type="button" data-ktype="${k}" aria-pressed="${S.draftType===k}">${k==='solo'?'פרילנסר/ית עצמאי/ת':'משרד / סטודיו'}</button>`).join('')}</div></div>
   <label class="f">שם *<input name="name" required value="${esc(f.name||'')}" autocomplete="off"></label>
   <div class="f"><span>תחומי התמחות</span><div class="pick" id="pick">${pickHtml()}</div>
@@ -329,15 +331,24 @@ async function toggleFav(id){const f=S.list.find(x=>x.id===id);if(!f)return;cons
   let res;const ok=await w(async()=>{res=await api('update',{id,item:{fav:!was}})});
   if(!ok){f.fav=was;render()}else if(res&&res.item){Object.assign(f,res.item);render()}
   if(ok)toast(was?'הוסר מהמועדפים':'נוסף למועדפים')}
-async function importSite(){const form=$('#ff');if(!form)return;const i=form.querySelector('[name=site]'),btn=$('#impBtn');
+const IMP_ERR=e=>{e=String(e||'');
+  if(e==='permission')return'לסקריפט בגוגל אין עדיין הרשאה לגשת לאתרים. ב-Apps Script בחרו בפונקציה authorize, לחצו Run ואשרו, ואז פרסו גרסה חדשה (New version).';
+  if(e==='not found'||e==='unknown action')return'הסקריפט בגוגל לא מעודכן לגרסה עם ייבוא מאתרים. הדביקו את Code.gs החדש ופרסו גרסה חדשה.';
+  if(/^http (403|401|429)/.test(e))return'האתר חוסם קריאה אוטומטית. אפשר למלא את הפרטים ידנית.';
+  if(/^http 404/.test(e))return'הכתובת לא נמצאה. בדקו שהיא נכונה.';
+  return'לא הצלחנו להגיע לאתר. בדקו את הכתובת, או מלאו ידנית.'};
+async function importSite(){const form=$('#ff');if(!form)return;const i=form.querySelector('[name=site]'),btn=$('#impBtn'),msg=$('#impMsg');
+  const say=(t,bad)=>{if(msg&&msg.isConnected){msg.textContent=t;msg.classList.toggle('bad',!!bad)}};
   const url=fixUrl(i.value);if(!url){toast('הדביקו קודם כתובת אתר');i.focus();return}
   if(!API_URL){toast('הכלי עדיין לא מחובר לגיליון');return}
-  i.value=url;btn.classList.add('busy');btn.textContent='סורק את האתר';
-  try{const j=await api('scrape',{url});if(!$('#ff')||$('#ff')!==form)return;const f=j.found||{},got=[];
+  i.value=url;btn.classList.add('busy');btn.textContent='סורק את האתר';say('סורקים את האתר ואת עמודי האודות וצור הקשר…');
+  try{let j;try{j=await api('scrape',{url})}catch(e){say(IMP_ERR(e&&e.message),true);return}
+    if(!$('#ff')||$('#ff')!==form)return;const f=j.found||{},got=[];
     for(const[k,l]of[['name','שם'],['email','מייל'],['phone','טלפון'],['linkedin','LinkedIn']]){const el=form.querySelector(`[name=${k}]`);
       if(f[k]&&el&&!el.value.trim()){el.value=f[k];el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');got.push(l)}}
-    toast(got.length?'נמצאו: '+got.join(', '):'לא נמצאו באתר פרטים חדשים')}
-  catch(_){toast('לא הצלחנו לקרוא את האתר')}
+    if(got.length){toast('נמצאו: '+got.join(', '));say('מולא מהאתר: '+got.join(', ')+'. כדאי לעבור ולוודא.')}
+    else say(f.email||f.phone||f.linkedin||f.name?'הפרטים שנמצאו באתר כבר מופיעים בטופס.':'לא נמצאו באתר מייל, טלפון או לינקדאין. אפשר למלא ידנית.',!(f.email||f.phone||f.linkedin))}
+  catch(_){say(IMP_ERR(),true)}
   finally{if(btn.isConnected){btn.classList.remove('busy');btn.textContent='ייבוא מהאתר'}}}
 document.addEventListener('paste',e=>{if(e.target.name==='site'&&e.target.closest('#ff')&&S.open==='new')setTimeout(importSite,60)});
 

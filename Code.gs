@@ -3,6 +3,8 @@
  * Paste into the sheet's Extensions > Apps Script, then Deploy > New deployment > Web app
  * (Execute as: Me, Who has access: Anyone). Copy the Web app URL into API_URL in index.html.
  */
+// Change this whenever the code changes; it shows at the top of the Web app URL's answer.
+const VERSION = '4 · import diagnostics';
 const SHEET = 'Freelancers';
 const COLS = ['id', 'name', 'type', 'fav', 'specs', 'site', 'linkedin', 'email', 'phone', 'city', 'notes', 'created', 'updated'];
 
@@ -82,12 +84,25 @@ function withLock_(fn) {
 const UA = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36' };
 const SUBPAGE = /(about|contact|info|team|אודות|צור|קשר|עלי|על-?י|bio)/i;
 
+let lastErr_ = '';
 function fetchHtml_(url) {
   try {
     const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: UA, validateHttpsCertificates: false });
-    if (r.getResponseCode() >= 400) return '';
+    const code = r.getResponseCode();
+    if (code >= 400) { lastErr_ = 'http ' + code; return ''; }
     return r.getContentText().slice(0, 1500000);
-  } catch (e) { return ''; }
+  } catch (e) {
+    const m = String(e && e.message || e);
+    lastErr_ = /permission|authoriz|הרשא|external_request/i.test(m) ? 'permission' : 'network: ' + m.slice(0, 160);
+    return '';
+  }
+}
+
+// Fallback for sites built in JavaScript (Wix, Framer...) or that refuse plain requests:
+// a public reader service that renders the page and returns its text with links.
+function fetchReader_(url) {
+  const t = fetchHtml_('https://r.jina.ai/' + url);
+  return t ? decode_(t) : '';
 }
 
 function decode_(h) {
@@ -106,42 +121,59 @@ function scrape_(url) {
   url = String(url || '').trim();
   if (!url) return { ok: false, error: 'no url' };
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  lastErr_ = '';
+  const tried = [];
   const home = fetchHtml_(url);
-  if (!home) return { ok: false, error: 'unreachable' };
+  tried.push(url + (home ? ' ✓' : ' ✗ ' + lastErr_));
+  if (lastErr_ === 'permission') return { ok: false, error: 'permission', tried };
   const host = (url.match(/^https?:\/\/([^\/]+)/i) || [])[1] || '';
-  const pages = [decode_(home)];
+  const pages = home ? [decode_(home)] : [];
   // follow up to 3 about / contact links on the same site
   const seen = {};
   const re = /<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   let m;
-  while ((m = re.exec(home)) && Object.keys(seen).length < 3) {
+  while (home && (m = re.exec(home)) && Object.keys(seen).length < 3) {
     const href = m[1], text = m[2].replace(/<[^>]+>/g, ' ');
     if (!SUBPAGE.test(href) && !SUBPAGE.test(text)) continue;
-    let abs = absolute_(decodeURI_(href), url);
+    const abs = absolute_(decodeURI_(href), url);
     if (!abs || abs.indexOf(host) < 0 || seen[abs] || /\.(pdf|jpe?g|png|zip)$/i.test(abs)) continue;
     seen[abs] = 1;
     const h = fetchHtml_(abs);
+    tried.push(abs + (h ? ' ✓' : ' ✗ ' + lastErr_));
     if (h) pages.push(decode_(h));
   }
-  const all = pages.join('\n');
+  let found = extract_(pages.join('\n'), home);
+  let via = 'site';
+  // nothing useful? try the reader (renders JavaScript sites)
+  if (!found.email && !found.phone && !found.linkedin) {
+    const txt = fetchReader_(url);
+    tried.push('reader ' + (txt ? '✓' : '✗ ' + lastErr_));
+    if (txt) {
+      const r = extract_(pages.join('\n') + '\n' + txt, home);
+      const rt = ((txt.match(/^Title:\s*(.+)$/m) || [])[1] || '').split(/\s[|\-–—·:]\s|\s\|/)[0].trim().slice(0, 80);
+      if (rt && !/^(loading|home|homepage)/i.test(rt)) r.name = rt;
+      found = r; via = 'reader';
+    }
+  }
+  if (!pages.length && via !== 'reader') return { ok: false, error: lastErr_ || 'unreachable', tried };
+  return { ok: true, found, via, tried };
+}
 
-  // e-mail: mailto first, then any address in the text
+function extract_(all, home) {
+  home = home || '';
   const bad = /(\.(png|jpe?g|gif|webp|svg)$)|example\.|sentry|wixpress|domain\.com|email\.com|@2x|u003e/i;
   let emails = [];
-  (all.match(/mailto:([^"'?\s>]+)/gi) || []).forEach(x => emails.push(x.slice(7)));
+  (all.match(/mailto:([^"'?\s>)]+)/gi) || []).forEach(x => emails.push(x.slice(7)));
   (all.replace(/<[^>]+>/g, ' ').match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []).forEach(x => emails.push(x));
-  emails = emails.map(x => decodeURIComponent(x).toLowerCase()).filter(x => !bad.test(x));
+  emails = emails.map(x => { try { return decodeURIComponent(x).toLowerCase(); } catch (e) { return x.toLowerCase(); } }).filter(x => !bad.test(x));
 
-  // phone: tel: first, then Israeli / international formats in the text
   let phones = [];
   (all.match(/tel:([+\d\s().-]{7,20})/gi) || []).forEach(x => phones.push(x.slice(4)));
   (all.replace(/<[^>]+>/g, ' ').match(/(?:\+972[\s-]?|0)(?:5\d|[2-9])[\s-]?\d{3}[\s-]?\d{4}/g) || []).forEach(x => phones.push(x));
   phones = phones.map(x => x.trim()).filter(x => x.replace(/\D/g, '').length >= 9);
 
-  // linkedin
-  const li = (all.match(/https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/(?:in|company)\/[^"'\s<>?#]+/i) || [])[0] || '';
+  const li = (all.match(/https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/(?:in|company)\/[^"'\s<>?#)]+/i) || [])[0] || '';
 
-  // name: og:site_name, else og:title / <title> cut at a separator
   const meta = (prop) => {
     const r1 = new RegExp('<meta[^>]+(?:property|name)=["\']' + prop + '["\'][^>]*content=["\']([^"\']+)', 'i');
     const r2 = new RegExp('<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']' + prop, 'i');
@@ -149,9 +181,8 @@ function scrape_(url) {
   };
   let name = meta('og:site_name') || meta('og:title') || ((home.match(/<title[^>]*>([^<]+)/i) || [])[1] || '');
   name = decode_(name).split(/\s[|\-–—·:]\s|\s\|/)[0].trim().slice(0, 80);
-  if (/^(home|homepage|דף הבית|portfolio|welcome)$/i.test(name)) name = '';
-
-  return { ok: true, found: { name, email: emails[0] || '', phone: phones[0] || '', linkedin: li.replace(/\/$/, '') } };
+  if (/^(home|homepage|דף הבית|portfolio|welcome|loading\.*|untitled)$/i.test(name)) name = '';
+  return { name, email: emails[0] || '', phone: phones[0] || '', linkedin: li.replace(/\/$/, '') };
 }
 
 function decodeURI_(h) { try { return decodeURI(h); } catch (e) { return h; } }
@@ -159,7 +190,9 @@ function decodeURI_(h) { try { return decodeURI(h); } catch (e) { return h; } }
 // Run this once from the Apps Script editor to grant the "connect to external sites" permission.
 function authorize() { Logger.log(JSON.stringify(scrape_('https://example.com'))); }
 
-function doGet() {
+function doGet(e) {
+  // Test the import in a browser: <Web app URL>?scrape=example.com
+  if (e && e.parameter && e.parameter.scrape) return out_(Object.assign({ version: VERSION }, scrape_(e.parameter.scrape)));
   try {
     const items = withLock_(() => {
       const sh = sheet_();
@@ -175,7 +208,7 @@ function doGet() {
       });
       return rows.filter(r => r.id && String(r.name || '').trim()).map(toItem_);
     });
-    return out_({ ok: true, items });
+    return out_({ ok: true, version: VERSION, items });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   }
