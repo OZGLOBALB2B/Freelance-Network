@@ -208,7 +208,7 @@ let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('sh
 function status(t){$('#msg').textContent=t}
 /* ---------- Google Sheets API ---------- */
 // Paste the Web app URL from Apps Script (Deploy > Web app) here:
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbzdSp_K-sP574mqdHG8Dp4TQC05b-3858HjWArdMwVCT1o2fXcijIk7zwfaJo5-vJ8q/exec';
 async function api(action,payload){
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...payload})});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j}
