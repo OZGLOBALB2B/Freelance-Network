@@ -133,6 +133,13 @@ button.tag:hover{background:var(--green);color:var(--navy)}
 .pick button[aria-pressed=true]{background:var(--navy);color:#fff}
 :root[data-theme=dark] .pick button[aria-pressed=true]{background:var(--green);color:var(--navy)}
 .addsp{display:flex;gap:6px;margin-top:8px}.addsp input{flex:1;min-height:36px;font-size:14px}
+.imp{display:flex;gap:8px}.imp input{flex:1}.imp .btn{min-height:40px;white-space:nowrap;background:var(--soft);color:var(--ink);font-weight:600}
+.imp .btn:hover{background:var(--green);color:var(--navy)}
+.btn.busy{pointer-events:none;opacity:.7}
+.btn.busy::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,40%{background:rgba(131,212,41,.18);box-shadow:0 0 0 2px var(--green)}100%{background:var(--bg2);box-shadow:none}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .row2{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px 20px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 -1px 0 var(--line)}
 .stamp{font-size:12px;color:var(--faint);margin:14px 0 0}
@@ -267,10 +274,11 @@ function openForm(id){const f=id?S.list.find(x=>x.id===id):{};if(id&&!f)return;c
   $('#layer').innerHTML=`<div class="shade" data-close></div><form class="drawer" id="ff" role="dialog" aria-label="${id?'פרטי פרילנסר':'פרילנסר חדש'}">
   <div class="dh"><h2>${id?esc(f.name):'פרילנסר חדש'}</h2><button type="button" class="ib" data-close aria-label="סגירה">×</button></div>
   <div class="dbody"><fieldset style="border:0;padding:0;margin:0"${ro?' disabled':''}>
+  <div class="f"><label for="fsite">אתר / תיק עבודות</label><div class="imp"><input id="fsite" name="site" dir="ltr" value="${esc(f.site||'')}" placeholder="behance.net/... או כתובת האתר" autocomplete="off"><button type="button" class="btn" id="impBtn">ייבוא מהאתר</button></div>
+    <span class="hint">מדביקים כתובת, ואנחנו ממלאים שם, מייל, טלפון ולינקדאין מהאתר. שדות שכבר מלאים לא ישתנו.</span></div>
   <label class="f">שם המעצב/ת *<input name="name" required value="${esc(f.name||'')}" autocomplete="off"></label>
   <div class="f"><span>תחומי התמחות</span><div class="pick" id="pick">${pickHtml()}</div>
     <div class="addsp"><input id="newSpec" placeholder="תחום אחר" aria-label="הוספת תחום אחר"><button type="button" class="btn" id="addSpec" style="min-height:32px">הוספה</button></div></div>
-  <label class="f">אתר / תיק עבודות<input name="site" dir="ltr" value="${esc(f.site||'')}" placeholder="behance.net/..."></label>
   <label class="f">LinkedIn<input name="linkedin" dir="ltr" value="${esc(f.linkedin||'')}" placeholder="linkedin.com/in/..."></label>
   <div class="two"><label class="f">מייל<input name="email" type="email" dir="ltr" value="${esc(f.email||'')}"></label>
   <label class="f">טלפון<input name="phone" type="tel" dir="ltr" value="${esc(f.phone||'')}"></label></div>
@@ -284,6 +292,18 @@ function openForm(id){const f=id?S.list.find(x=>x.id===id):{};if(id&&!f)return;c
 let ct;function closeLayer(){S.open=null;const L=$('#layer');if(!L.firstChild)return;L.classList.remove('on');clearTimeout(ct);
   ct=setTimeout(()=>{if(!L.classList.contains('on'))L.innerHTML=''},460)}
 
+async function importSite(){const form=$('#ff');if(!form)return;const i=form.querySelector('[name=site]'),btn=$('#impBtn');
+  const url=fixUrl(i.value);if(!url){toast('הדביקו קודם כתובת אתר');i.focus();return}
+  if(!API_URL){toast('הכלי עדיין לא מחובר לגיליון');return}
+  i.value=url;btn.classList.add('busy');btn.textContent='סורק את האתר';
+  try{const j=await api('scrape',{url});if(!$('#ff')||$('#ff')!==form)return;const f=j.found||{},got=[];
+    for(const[k,l]of[['name','שם'],['email','מייל'],['phone','טלפון'],['linkedin','LinkedIn']]){const el=form.querySelector(`[name=${k}]`);
+      if(f[k]&&el&&!el.value.trim()){el.value=f[k];el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');got.push(l)}}
+    toast(got.length?'נמצאו: '+got.join(', '):'לא נמצאו באתר פרטים חדשים')}
+  catch(_){toast('לא הצלחנו לקרוא את האתר')}
+  finally{if(btn.isConnected){btn.classList.remove('busy');btn.textContent='ייבוא מהאתר'}}}
+document.addEventListener('paste',e=>{if(e.target.name==='site'&&e.target.closest('#ff')&&S.open==='new')setTimeout(importSite,60)});
+
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('[data-close]')){closeLayer();return}
@@ -291,6 +311,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#addBtn')||t.closest('[data-new]')){openForm(null);return}
   const op=t.closest('[data-open]');if(op){openForm(op.dataset.open);return}
   const pk=t.closest('[data-pick]');if(pk){const s=pk.dataset.pick;S.draftSpecs=S.draftSpecs.includes(s)?S.draftSpecs.filter(x=>x!==s):[...S.draftSpecs,s];pk.setAttribute('aria-pressed',S.draftSpecs.includes(s));return}
+  if(t.closest('#impBtn')){importSite();return}
   if(t.closest('#addSpec')){const i=$('#newSpec'),v=i.value.trim();if(!v)return;if(!S.draftSpecs.includes(v))S.draftSpecs.push(v);i.value='';$('#pick').innerHTML=pickHtml();i.focus();return}
   const sp=t.closest('[data-spec]');if(sp){S.spec=S.spec===sp.dataset.spec?'':sp.dataset.spec;$('#side').classList.remove('open');render();return}
   const vs=t.closest('#viewSeg button');if(vs){S.view=vs.dataset.v;ls.set('view',S.view);render();return}
